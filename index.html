@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lunario di Alkara — Codex Astra</title>
+  <meta name="description" content="Calendario astronomico interattivo offline-first di Alkara (Codex Astra): 12 cicli, 60 settimane (360 giorni), astrolabio circolare, cupola notturna e diario di campagna." />
+  <meta name="theme-color" content="#090b12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Codex Astra" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/tailwind-bundle.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="border-b border-slate-800/90 bg-[#0c0f19]/92 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Astrolabe / Eye Icon -->
+        <div class="w-10 h-10 rounded-full border border-amber-500/45 bg-amber-500/10 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="9.5" stroke-dasharray="2 2" stroke-opacity="0.55" />
+            <path d="M3.5 12s3.2-5 8.5-5 8.5 5 8.5 5-3.2 5-8.5 5-8.5-5-8.5-5Z" />
+            <circle cx="12" cy="12" r="2.6" fill="currentColor" fill-opacity="0.45" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold tracking-wider text-amber-300 leading-tight">LUNARIO DI ALKARA</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">Codex Astra • 12 Cicli • 60 Settimane (360 Giorni)</p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Year Selector -->
+        <div class="flex items-center bg-slate-900/95 border border-slate-700/80 rounded-lg px-2 py-1">
+          <button id="prevYearBtn" class="px-1.5 py-0.5 hover:text-amber-300 text-slate-400 transition" title="Anno precedente" aria-label="Anno precedente">◀</button>
+          <span class="px-1.5 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1">
+            <span class="text-slate-400 hidden sm:inline">Anno</span>
+            <input id="yearInput" type="number" value="1" min="1" class="w-12 bg-transparent text-center font-bold text-amber-300 focus:outline-none" />
+            <span class="text-slate-400 text-xs">N.E.</span>
+          </span>
+          <button id="nextYearBtn" class="px-1.5 py-0.5 hover:text-amber-300 text-slate-400 transition" title="Anno successivo" aria-label="Anno successivo">▶</button>
+        </div>
+
+        <button id="jumpCurrentBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+          Vai a Oggi
+        </button>
+
+        <button id="jumpEclipseBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/45 hover:bg-indigo-500/30 transition flex items-center gap-1.5">
+          <span>🌑</span>
+          <span class="hidden sm:inline">Notte Senza Stelle</span>
+          <span class="font-mono text-[11px] opacity-90">(11-4)</span>
+        </button>
+
+        <!-- Data Dropdown -->
+        <div class="relative" id="dataDropdownWrap">
+          <button id="dataMenuBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800/90 text-slate-200 border border-slate-700 hover:border-amber-400/60 transition flex items-center gap-1">
+            Dati <span class="text-[10px]">▾</span>
+          </button>
+          <div id="dataMenuPanel" class="hidden absolute right-0 mt-1.5 w-52 bg-[#0f1320] border border-slate-700 rounded-xl shadow-2xl py-1.5 z-40">
+            <button id="installAppBtn" class="hidden w-full text-left px-3.5 py-2 text-xs text-amber-300 hover:bg-slate-800/90 flex items-center gap-2 transition">
+              <span>📲</span> Installa App (PWA)
+            </button>
+            <button id="exportBtn" class="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800/90 flex items-center gap-2 transition">
+              <span>⬇</span> Esporta Backup (.json)
+            </button>
+            <label class="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800/90 flex items-center gap-2 cursor-pointer transition">
+              <span>⬆</span> Importa Backup (.json)
+              <input id="importInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <hr class="border-slate-800 my-1" />
+            <button id="resetBtn" class="w-full text-left px-3.5 py-2 text-xs text-rose-400 hover:bg-rose-950/40 flex items-center gap-2 transition">
+              <span>🗑</span> Cancella tutti i dati
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5 grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+    <!-- LEFT / CENTER COLUMN (8 cols on xl) -->
+    <section class="xl:col-span-8 flex flex-col gap-5 min-w-0">
+
+      <!-- 1. INTERACTIVE CELESTIAL VAULT (HERO SECTION) -->
+      <div class="bg-[#111522] border gold-border rounded-2xl overflow-hidden shadow-2xl gold-glow">
+
+        <!-- Vault Top Bar: Title, Perspective Toggle & Active Sky Label -->
+        <div class="px-4 py-3 border-b border-slate-800/90 bg-[#0d111c]/95 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+              <h2 class="text-sm sm:text-base font-bold tracking-wider text-amber-200">VOLTA CELESTE DI ALKARA</h2>
+            </div>
+            <p id="skyStatusSubtitle" class="text-[11px] sm:text-xs text-slate-400 mt-0.5"></p>
+          </div>
+
+          <!-- Dual Perspective Switch -->
+          <div class="inline-flex rounded-xl bg-[#080b12] p-1 border border-slate-800" role="group" aria-label="Prospettiva Volta Celeste">
+            <button id="viewAstrolabeBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-amber-500/20 text-amber-200 border border-amber-400/50">
+              <span>◎</span> Astrolabio Circolare
+            </button>
+            <button id="viewDomeBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 border border-transparent hover:text-slate-200">
+              <span>⌒</span> Cupola Notturna
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Viewport -->
+        <div id="skyCanvasWrap">
+          <canvas id="skyCanvas"></canvas>
+
+          <!-- Eclipse atmospheric overlay badge -->
+          <div id="eclipseCanvasBadge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 px-3.5 py-1.5 rounded-full bg-indigo-950/90 border border-indigo-400/60 shadow-lg flex items-center gap-2 text-xs text-indigo-100 whitespace-nowrap">
+            <span>🌑</span>
+            <span class="font-semibold tracking-wide">Giorno delle Luci Divorate — La Divoratrice oscura la volta celeste</span>
+          </div>
+
+          <!-- Corner quick actions on canvas -->
+          <div class="absolute bottom-3 right-3 z-10 flex flex-wrap justify-end items-center gap-1.5">
+            <button id="xrayEclipseBtn" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-950/85 border border-indigo-400/50 text-indigo-200 hover:bg-indigo-900/90 transition" title="Mostra comunque le costellazioni sotto l'eclissi">
+              Raggi X Astrali
+            </button>
+            <div class="inline-flex items-center rounded-lg bg-[#0c101b]/85 border border-slate-700/80 overflow-hidden" role="group" aria-label="Controlli zoom">
+              <button id="zoomOutBtn" type="button" class="px-2 py-1 text-[11px] font-bold text-slate-300 hover:text-amber-200 transition" title="Riduci zoom" aria-label="Riduci zoom">−</button>
+              <span id="zoomReadout" class="px-1.5 py-1 text-[10px] font-mono text-amber-200" style="min-width: 3.4em; text-align: center; user-select: none; border-left: 1px solid rgba(51,65,85,0.65); border-right: 1px solid rgba(51,65,85,0.65);">100%</span>
+              <button id="zoomInBtn" type="button" class="px-2 py-1 text-[11px] font-bold text-slate-300 hover:text-amber-200 transition" title="Aumenta zoom" aria-label="Aumenta zoom">+</button>
+            </div>
+            <button id="resetViewBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#0c101b]/85 border border-slate-700/80 text-slate-300 hover:border-amber-400/60 hover:text-amber-200 transition" title="Centra vista e resetta zoom">
+              Centra Vista
+            </button>
+          </div>
+
+          <!-- Hover Hint -->
+          <div id="skyCanvasHint" class="absolute bottom-3 left-3 z-10 hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#0c101b]/80 border border-slate-800/90 text-[11px] text-slate-400 pointer-events-none">
+            <span>Clicca: ispeziona • Rotella o pizzico: zoom</span>
+          </div>
+
+          <!-- Dynamic Hover Tooltip -->
+          <div id="skyTooltip" class="bg-[#0b0f1b]/95 border border-amber-400/50 rounded-xl px-3 py-2 shadow-2xl text-xs">
+            <div class="flex items-center gap-1.5">
+              <span id="ttName" class="font-bold text-amber-200"></span>
+              <span id="ttNoteIcon" class="hidden text-amber-400 text-[11px]" title="Ha appunti salvati">◆</span>
+            </div>
+            <div id="ttMeta" class="text-[11px] text-slate-300 mt-0.5"></div>
+            <div id="ttSector" class="text-[10px] text-slate-400 mt-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Scrubber & Layer Controls Toolbar -->
+        <div class="p-4 border-t border-slate-800/90 bg-[#0d111c] flex flex-col gap-3">
+          <!-- Year Week Scrubber + Step Buttons -->
+          <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="stepPrevWeekBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">← Sett.</button>
+              <button id="stepPrevDayBtn" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Giorno precedente">← G.</button>
+              <button id="stepNextDayBtn" class="px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition" title="Giorno successivo">G. →</button>
+              <button id="stepNextWeekBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">Sett. →</button>
+            </div>
+
+            <div class="flex-1 flex flex-col gap-1 min-w-0">
+              <div class="flex items-center justify-between text-[11px] gap-2">
+                <span id="scrubberLabel" class="font-semibold text-amber-300 truncate"></span>
+                <span id="scrubberYearDay" class="text-slate-400 font-mono shrink-0"></span>
+              </div>
+              <input id="yearWeekSlider" type="range" min="1" max="60" step="1" value="1" class="codex-slider" aria-label="Settimana dell'anno" />
+            </div>
+          </div>
+
+          <!-- Second Row: Hour Slider + Layer Toggle Chips -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-800/70">
+            <!-- Hour of the Night Slider -->
+            <div class="flex items-center gap-3 md:w-64 shrink-0">
+              <span class="text-[11px] font-semibold text-slate-400 whitespace-nowrap">Ora Notte:</span>
+              <input id="hourSlider" type="range" min="18" max="30" step="0.5" value="24" class="codex-slider" aria-label="Ora della notte" />
+              <span id="hourReadout" class="text-xs font-mono font-bold text-amber-200 w-12 text-right">00:00</span>
+            </div>
+
+            <!-- Layer Toggles -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-layer="nebulae" class="toggle-chip active px-2.5 py-1 rounded-lg border text-[11px] font-semibold">Nebulose</button>
+              <button data-layer="lines" class="toggle-chip active px-2.5 py-1 rounded-lg border text-[11px] font-semibold">Linee</button>
+              <button data-layer="labels" class="toggle-chip active px-2.5 py-1 rounded-lg border text-[11px] font-semibold">Nomi</button>
+              <button data-layer="grid" class="toggle-chip active px-2.5 py-1 rounded-lg border text-[11px] font-semibold">Reticolo</button>
+              <button id="toggleAnimBtn" class="toggle-chip active px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1">
+                <span id="animDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="animLabel">Animazione</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CYCLE NAVIGATION BAR -->
+      <div class="bg-[#111522] border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button id="prevCycleBtn" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm transition shrink-0">
+            ← Ciclo Prec.
+          </button>
+
+          <div class="text-center min-w-0">
+            <div class="flex items-center justify-center gap-2">
+              <span id="seasonBadge" class="text-[10px] sm:text-[11px] uppercase tracking-widest px-2.5 py-0.5 rounded-full font-semibold"></span>
+              <span id="cycleDegBadge" class="text-[10px] sm:text-[11px] font-mono text-slate-400"></span>
+            </div>
+            <h2 id="cycleTitle" class="text-xl sm:text-2xl font-bold text-[#fffbeb] tracking-wide mt-1 truncate"></h2>
+          </div>
+
+          <button id="nextCycleBtn" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm transition shrink-0">
+            Ciclo Succ. →
+          </button>
+        </div>
+
+        <!-- Quick 12 Cycle Pills -->
+        <div id="cyclePills" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 pt-3 border-t border-slate-800/80"></div>
+      </div>
+
+      <!-- 3. 5-WEEK CALENDAR GRID (5 × 6 = 30 DAYS) -->
+      <div class="bg-[#111522] border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold tracking-wider text-amber-200">GRIGLIA DEL CICLO (5 SETTIMANE × 6 GIORNI)</h3>
+            <p class="text-[11px] text-slate-400">Giorno 1: Occhio Assopito • Giorno 16: Occhio Vigile</p>
+          </div>
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Oggi</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Appunti</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400 inline-block"></span> Evento</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-400 ring-1 ring-indigo-300 inline-block"></span> Notte Senza Stelle</span>
+          </div>
+        </div>
+
+        <div id="weeksGridContainer" class="flex flex-col gap-2.5"></div>
+      </div>
+
+      <!-- 4. GENERAL CAMPAIGN DIARY -->
+      <div class="bg-[#111522] border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-amber-300 tracking-wide">DIARIO DI CAMPAGNA & APPUNTI GENERALI</h3>
+          <span id="globalSaveStatus" class="text-[11px] text-slate-500">Salvato automaticamente</span>
+        </div>
+        <textarea
+          id="globalNotes"
+          rows="4"
+          placeholder="Annota trame principali, rotte nel deserto, presagi ricorrenti e osservazioni sull'anno in corso..."
+          class="w-full bg-[#0a0d16] border border-slate-800 rounded-xl p-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-500/60 transition resize-y"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: STICKY INSPECTOR WITH 3 TABS (4 cols on xl) -->
+    <aside class="xl:col-span-4 min-w-0">
+      <div class="bg-[#111522] border gold-border rounded-2xl shadow-2xl gold-glow xl:sticky xl:top-20 overflow-hidden flex flex-col max-h-[calc(100vh-6rem)]">
+
+        <!-- 3-Tab Navigation Header -->
+        <div class="grid grid-cols-3 border-b border-slate-800 bg-[#0c101b]" role="tablist">
+          <button data-tab="day" class="inspector-tab py-3 px-2 text-xs font-bold tracking-wide transition border-b-2 border-amber-400 text-amber-200 bg-amber-500/10">
+            📅 Giorno
+          </button>
+          <button data-tab="astro" class="inspector-tab py-3 px-2 text-xs font-bold tracking-wide transition border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+            ✨ Astro
+          </button>
+          <button data-tab="index" class="inspector-tab py-3 px-2 text-xs font-bold tracking-wide transition border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+            🔭 Indice
+          </button>
+        </div>
+
+        <!-- Scrollable Tab Body -->
+        <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+
+          <!-- TAB 1: GIORNO -->
+          <div id="tabPanelDay" class="space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
+              <div>
+                <span id="selectedCycleLabel" class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider"></span>
+                <h2 id="selectedDayTitle" class="text-xl font-bold text-white mt-0.5">Giorno 1</h2>
+                <span id="selectedWeekLabel" class="text-xs text-slate-400"></span>
+              </div>
+              <button id="setTodayBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition shrink-0">
+                Segna come Oggi
+              </button>
+            </div>
+
+            <!-- Moon Phase Card -->
+            <div class="bg-[#0a0d16] border border-slate-800/90 rounded-xl p-3.5 flex items-center gap-3.5">
+              <div id="moonGraphic" class="w-14 h-14 rounded-full bg-slate-900 border border-slate-700/80 flex items-center justify-center shrink-0 shadow-inner"></div>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Occhio Lunare</div>
+                <div id="moonPhaseName" class="text-sm font-bold text-amber-200 truncate">Occhio Assopito</div>
+                <div id="moonPhaseDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug"></div>
+              </div>
+            </div>
+
+            <!-- Fixed Astronomical Event Banner (11-4 Notte Senza Stelle) -->
+            <div id="fixedEventBanner" class="hidden bg-indigo-950/55 border border-indigo-500/55 rounded-xl p-3.5">
+              <div class="flex items-center gap-2 text-indigo-300 font-bold text-xs uppercase tracking-wider mb-1">
+                <span>🌑</span>
+                <span id="fixedEventTitle">Notte Senza Stelle</span>
+              </div>
+              <p id="fixedEventDesc" class="text-xs text-indigo-100/90 leading-relaxed"></p>
+              <button id="inspectDivoratriceBtn" class="mt-2.5 text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 underline underline-offset-2">
+                Ispeziona La Divoratrice nella scheda Astro →
+              </button>
+            </div>
+
+            <!-- Day Note Form -->
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" for="dayTitleInput">Titolo Evento</label>
+                <input id="dayTitleInput" type="text" placeholder="Es. Carovana verso Oasi di Sarek..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" for="dayWeatherInput">Meteo / Vento</label>
+                <input id="dayWeatherInput" type="text" placeholder="Es. Limpido, Brezza..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1" for="dayNoteInput">Appunti del Giorno</label>
+                <textarea id="dayNoteInput" rows="5" placeholder="Annotazioni di sessione, incontri, osservazioni astrali..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg p-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition resize-y"></textarea>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <button id="clearDayBtn" class="text-xs text-rose-400 hover:text-rose-300 transition">Svuota giorno</button>
+                <span id="daySaveFeedback" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300">✓ Salvato</span>
+              </div>
+            </div>
+
+            <!-- Events in Current Cycle -->
+            <div class="pt-3 border-t border-slate-800">
+              <h4 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Appunti in questo Ciclo</h4>
+              <div id="cycleNotesList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: ASTRO -->
+          <div id="tabPanelAstro" class="hidden space-y-4">
+            <div id="astroEmptyState" class="py-10 text-center space-y-2">
+              <div class="text-3xl opacity-50">✦</div>
+              <p class="text-sm text-slate-300 font-medium">Nessun corpo celeste selezionato</p>
+              <p class="text-xs text-slate-500 max-w-xs mx-auto">Clicca su una costellazione, un astro, una Nebula Magna sulla ghiera o cercali nella scheda Indice.</p>
+            </div>
+
+            <div id="astroDetailContent" class="hidden space-y-4">
+              <div class="pb-3 border-b border-slate-800">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <span id="astroTypeBadge" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border"></span>
+                  <span id="astroSeasonBadge" class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full border"></span>
+                </div>
+                <h2 id="astroNameTitle" class="text-xl font-bold text-amber-200 leading-snug"></h2>
+                <p id="astroCoordsMeta" class="text-[11px] font-mono text-slate-400 mt-1"></p>
+              </div>
+
+              <!-- Visibility Status Box -->
+              <div id="astroVisibilityBox" class="bg-[#0a0d16] border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
+                <span id="astroVisIcon" class="text-base mt-0.5">✨</span>
+                <div class="min-w-0">
+                  <div id="astroVisTitle" class="text-xs font-bold text-slate-100"></div>
+                  <p id="astroVisDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug"></p>
+                </div>
+              </div>
+
+              <!-- Codex Description (if any) -->
+              <div id="astroCodexBox" class="hidden bg-amber-950/20 border border-amber-500/30 rounded-xl p-3">
+                <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-1">Dal Codex Astra</div>
+                <p id="astroCodexText" class="text-xs text-amber-100/90 leading-relaxed"></p>
+              </div>
+
+              <!-- Editable Celestial Notes -->
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1" for="astroAliasInput">Titolo / Soprannome Locale</label>
+                  <input id="astroAliasInput" type="text" placeholder="Es. L'Occhio del Nomadismo..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1" for="astroLoreInput">Lore & Significato</label>
+                  <textarea id="astroLoreInput" rows="3" placeholder="Miti desertici, significato religioso o astrologico..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg p-2.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition resize-y"></textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-slate-300 mb-1" for="astroNotesInput">Appunti di Campagna</label>
+                  <textarea id="astroNotesInput" rows="4" placeholder="Scoperte del gruppo, congiunzioni osservate, anomalie..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg p-2.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-amber-400 transition resize-y"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button id="highlightAstroBtn" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/50 hover:bg-amber-500/30 transition">
+                    Centra / Evidenzia
+                  </button>
+                  <button id="clearAstroBtn" class="px-3 py-2 rounded-lg text-xs font-medium text-rose-400 border border-rose-500/30 hover:bg-rose-950/40 transition">
+                    Svuota appunti
+                  </button>
+                </div>
+                <div class="text-right">
+                  <span id="astroSaveFeedback" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300">✓ Salvato</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: INDICE -->
+          <div id="tabPanelIndex" class="hidden space-y-3">
+            <div>
+              <input id="indexSearchInput" type="text" placeholder="Cerca astro, costellazione o nebula..." class="w-full bg-[#0a0d16] border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+            </div>
+
+            <div class="flex flex-wrap gap-1.5" id="indexFilterChips">
+              <button data-filter="all" class="toggle-chip active px-2 py-1 rounded-md border text-[11px] font-semibold">Tutti</button>
+              <button data-filter="annotated" class="toggle-chip px-2 py-1 rounded-md border text-[11px] font-semibold">Con Appunti</button>
+              <button data-filter="nebula" class="toggle-chip px-2 py-1 rounded-md border text-[11px] font-semibold">Nebulae Magne</button>
+              <button data-filter="constellation" class="toggle-chip px-2 py-1 rounded-md border text-[11px] font-semibold">Costellazioni</button>
+              <button data-filter="star" class="toggle-chip px-2 py-1 rounded-md border text-[11px] font-semibold">Astri</button>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+              <span id="indexCountLabel">0 oggetti</span>
+              <span>Clicca per ispezionare</span>
+            </div>
+
+            <div id="indexList" class="space-y-1.5 max-h-[54vh] overflow-y-auto pr-1"></div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== CUSTOM CONFIRMATION / MESSAGE MODAL ==================== -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#111522] border gold-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <h3 id="modalTitle" class="text-base font-bold text-amber-300">Conferma</h3>
+      <p id="modalMessage" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="modalCancelBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">Annulla</button>
+        <button id="modalConfirmBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 transition">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="px-4 py-2.5 rounded-xl bg-[#0e1320] border border-amber-400/60 text-xs font-semibold text-amber-200 shadow-2xl"></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/state.js"></script>
+  <script src="./js/sky-renderer.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/pwa.js"></script>
+</body>
+</html>
